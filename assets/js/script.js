@@ -1,166 +1,165 @@
-$(document).ready(function () {
-    $(window).scroll(function () {
-        // sticky navbar on scroll script
-        if (this.scrollY > 20) {
-            $('.navbar').addClass("sticky");
-        } else {
-            $('.navbar').removeClass("sticky");
-        }
+const preloader = document.getElementById("preloader");
+const menuToggle = document.querySelector(".menu-toggle");
+const navLinks = document.querySelector(".nav-links");
+const navAnchors = document.querySelectorAll(".nav-links a");
+const typedTargets = document.querySelectorAll(".typed-text");
+const form = document.getElementById("contact-form");
+const formMessage = document.getElementById("form-message");
+const submitBtn = document.getElementById("submit-btn");
+const btnText = document.querySelector(".btn-text");
+const btnLoader = document.querySelector(".btn-loader");
+const revealItems = document.querySelectorAll(".reveal-up");
+const heroPortrait = document.querySelector(".hero-photo-wrap.portrait-style");
 
-        // scroll-up button show/hide script
-        if (this.scrollY > 500) {
-            $('.scroll-up-btn').addClass("show");
-        } else {
-            $('.scroll-up-btn').removeClass("show");
-        }
+window.addEventListener("load", () => {
+    preloader.classList.add("hidden");
+});
+
+if (menuToggle && navLinks) {
+    menuToggle.addEventListener("click", () => {
+        const isOpen = navLinks.classList.toggle("open");
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
     });
 
-    // slide-up script
-    $('.scroll-up-btn').click(function () {
-        $('html').animate({ scrollTop: 0 });
-        // removing smooth scroll on slide-up button click
-        $('html').css("scrollBehavior", "auto");
-    });
-
-    $('.navbar .menu li a').click(function () {
-        // applying again smooth scroll on menu items click
-        $('html').css("scrollBehavior", "smooth");
-    });
-
-    // toggle menu/navbar script
-    $('.menu-btn').click(function () {
-        $('.navbar .menu').toggleClass("active");
-        $('.menu-btn i').toggleClass("active");
-    });
-
-    // typing text animation script
-    var typed = new Typed(".typing", {
-        // strings: ["Front end developer","Fresher","Technician", "Blogger", "Designer", "Freelancer","Manager"],
-        strings: ["Front end developer", "backend developer"],
-        typeSpeed: 100,
-        backSpeed: 60,
-        loop: true
-    });
-    var typed = new Typed(".typing-3", {
-        strings: ["Connect with me on:"],
-        typeSpeed: 100,
-        backSpeed: 60,
-        loop: true
-    });
-
-    var typed = new Typed(".typing-2", {
-        strings: ["Front end developer", "backend developer"],
-        typeSpeed: 100,
-        backSpeed: 60,
-        loop: true
-    });
-
-    // owl carousel script
-    $('.carousel').owlCarousel({
-        margin: 20,
-        loop: true,
-        autoplay: true,
-        autoplayTimeOut: 2000,
-        autoplayHoverPause: true,
-        responsive: {
-            0: {
-                items: 1,
-                nav: false
-            },
-            600: {
-                items: 2,
-                nav: false
-            },
-            1000: {
-                items: 3,
-                nav: false
-            }
-        }
-    });
-
-    // Contact form AJAX submission
-    $('#contact-form').on('submit', function (e) {
-        e.preventDefault();
-
-        const form = $(this);
-        const submitBtn = $('#submit-btn');
-        const btnText = $('.btn-text');
-        const btnLoader = $('.btn-loader');
-        const formMessage = $('#form-message');
-
-        // Disable submit button and show loader
-        submitBtn.prop('disabled', true);
-        btnText.hide();
-        btnLoader.show();
-        formMessage.hide();
-
-        // Get form data
-        const formData = {
-            name: $('#name').val(),
-            email: $('#email').val(),
-            subject: $('#subject').val(),
-            message: $('#message').val()
-        };
-
-        // Send AJAX request
-        $.ajax({
-            url: form.attr('action'),
-            type: 'POST',
-            data: formData,
-            dataType: 'json',
-            headers: {
-                'Accept': 'application/json'
-            },
-            success: function (response) {
-                if (response.ok) {
-                    formMessage.removeClass('error').addClass('success');
-                    formMessage.html('<i class="fas fa-check-circle"></i> Thank you for your message! I will get back to you soon.');
-                    formMessage.fadeIn();
-                    form[0].reset(); // Clear form
-                } else {
-                    formMessage.removeClass('success').addClass('error');
-                    if (response.errors) {
-                        formMessage.html('<i class="fas fa-exclamation-circle"></i> ' + response.errors.map(error => error.message).join(", "));
-                    } else {
-                        formMessage.html('<i class="fas fa-exclamation-circle"></i> Oops! There was a problem submitting your form');
-                    }
-                    formMessage.fadeIn();
-                }
-            },
-            error: function (xhr, status, error) {
-                formMessage.removeClass('success').addClass('error');
-                formMessage.html('<i class="fas fa-exclamation-circle"></i> An error occurred. Please try again later.');
-                formMessage.fadeIn();
-            },
-            complete: function () {
-                // Re-enable submit button and hide loader
-                submitBtn.prop('disabled', false);
-                btnText.show();
-                btnLoader.hide();
-
-                // Hide message after 5 seconds
-                setTimeout(function () {
-                    formMessage.fadeOut();
-                }, 5000);
-            }
+    navAnchors.forEach((anchor) => {
+        anchor.addEventListener("click", () => {
+            navLinks.classList.remove("open");
+            menuToggle.setAttribute("aria-expanded", "false");
         });
     });
+}
 
-    // Skill bar animation on scroll
-    function animateSkillBars() {
-        $('.skills-content .line').each(function () {
-            const skillBar = $(this);
-            const skillBarOffset = skillBar.offset().top;
-            const windowHeight = $(window).height();
-            const scrollTop = $(window).scrollTop();
+function runTypedText(target) {
+    const words = (target.dataset.words || "")
+        .split(",")
+        .map((word) => word.trim())
+        .filter(Boolean);
 
-            if (scrollTop + windowHeight > skillBarOffset + 100) {
-                skillBar.addClass('animate');
-            }
-        });
+    if (!words.length) {
+        return;
     }
 
-    // Trigger skill bar animation on scroll
-    $(window).on('scroll', animateSkillBars);
-    animateSkillBars(); // Initial check
-});
+    let wordIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
+
+    function tick() {
+        const currentWord = words[wordIndex];
+
+        target.textContent = deleting
+            ? currentWord.slice(0, charIndex--)
+            : currentWord.slice(0, charIndex++);
+
+        let delay = deleting ? 45 : 85;
+
+        if (!deleting && charIndex > currentWord.length) {
+            deleting = true;
+            delay = 1200;
+            charIndex = currentWord.length;
+        } else if (deleting && charIndex < 0) {
+            deleting = false;
+            wordIndex = (wordIndex + 1) % words.length;
+            charIndex = 0;
+            delay = 260;
+        }
+
+        window.setTimeout(tick, delay);
+    }
+
+    tick();
+}
+
+typedTargets.forEach(runTypedText);
+
+if (revealItems.length) {
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, {
+        threshold: 0.16
+    });
+
+    revealItems.forEach((item, index) => {
+        item.style.transitionDelay = `${Math.min(index * 45, 260)}ms`;
+        revealObserver.observe(item);
+    });
+}
+
+if (heroPortrait && window.matchMedia("(min-width: 900px)").matches) {
+    window.addEventListener("mousemove", (event) => {
+        const x = (event.clientX / window.innerWidth - 0.5) * 10;
+        const y = (event.clientY / window.innerHeight - 0.5) * 10;
+        heroPortrait.style.setProperty("--float-y", `${-y * 0.35}px`);
+        heroPortrait.style.setProperty("--tilt-x", `${y * 0.3}deg`);
+        heroPortrait.style.setProperty("--tilt-y", `${x * 0.45}deg`);
+    });
+}
+
+function updateActiveNav() {
+    const sections = document.querySelectorAll("main section[id]");
+    const offset = window.scrollY + 140;
+
+    sections.forEach((section) => {
+        const top = section.offsetTop;
+        const bottom = top + section.offsetHeight;
+        const id = section.getAttribute("id");
+        const anchor = document.querySelector(`.nav-links a[href="#${id}"]`);
+
+        if (!anchor) {
+            return;
+        }
+
+        if (offset >= top && offset < bottom) {
+            navAnchors.forEach((link) => link.classList.remove("active"));
+            anchor.classList.add("active");
+        }
+    });
+}
+
+window.addEventListener("scroll", updateActiveNav);
+updateActiveNav();
+
+if (form) {
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const data = new FormData(form);
+
+        submitBtn.disabled = true;
+        btnText.hidden = true;
+        btnLoader.hidden = false;
+        formMessage.hidden = true;
+        formMessage.className = "form-message";
+
+        try {
+            const response = await fetch(form.action, {
+                method: form.method,
+                body: data,
+                headers: {
+                    Accept: "application/json"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error("Form submission failed");
+            }
+
+            form.reset();
+            formMessage.textContent = "Thank you for your message. I will get back to you soon.";
+            formMessage.classList.add("success");
+            formMessage.hidden = false;
+        } catch (error) {
+            formMessage.textContent = "An error occurred while sending your message. Please try again later.";
+            formMessage.classList.add("error");
+            formMessage.hidden = false;
+        } finally {
+            submitBtn.disabled = false;
+            btnText.hidden = false;
+            btnLoader.hidden = true;
+        }
+    });
+}
